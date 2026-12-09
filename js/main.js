@@ -24,3 +24,29 @@
     function handleResize() {
       const padding = 24;
       const availW = Math.max(320, global.innerWidth - padding);
+      const availH = Math.max(180, global.innerHeight - padding);
+
+      const scale = Math.min(availW / LOGICAL_WIDTH, availH / LOGICAL_HEIGHT);
+      const displayW = Math.floor(LOGICAL_WIDTH * scale);
+      const displayH = Math.floor(LOGICAL_HEIGHT * scale);
+
+      stageContainer.style.width = displayW + "px";
+      stageContainer.style.height = displayH + "px";
+      canvas.style.width = displayW + "px";
+      canvas.style.height = displayH + "px";
+
+      const dpr = Math.min(global.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(LOGICAL_WIDTH * dpr);
+      canvas.height = Math.floor(LOGICAL_HEIGHT * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    global.addEventListener("resize", handleResize);
+    handleResize();
+
+    let lastTimestamp = 0;
+
+    function frameLoop(timestamp) {
+      if (lastTimestamp === 0) lastTimestamp = timestamp;
+      const rawDt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
