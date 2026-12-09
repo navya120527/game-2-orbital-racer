@@ -19,3 +19,6 @@ A futuristic 2D space racing game where players manage orbital momentum, drift a
 - CSS3
 - Vanilla JavaScript
 - Web Audio API
+
+## Running Locally
+Open `index.html` in any modern desktop browser.
