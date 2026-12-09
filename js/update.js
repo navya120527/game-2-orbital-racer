@@ -184,3 +184,93 @@
       OR.State.setGameStatus(state, OR.GAME_STATUS.GAME_OVER, state.failureReason);
       if (audio) audio.playGameOver();
     } else if (state.collisionCount > state.maxCollisions) {
+      state.failureReason = "Too many hull collisions (" + state.collisionCount + "/" + state.maxCollisions + ")!";
+      OR.State.setGameStatus(state, OR.GAME_STATUS.GAME_OVER, state.failureReason);
+      if (audio) audio.playGameOver();
+    }
+  }
+
+  function updatePaused(state, input, audio) {
+    const btns = state.uiButtons;
+    const clicked = checkButtons(state, input, [btns.resume, btns.modalRestart, btns.modalMenu]);
+
+    if (
+      clicked === btns.resume ||
+      input.wasKeyJustPressed("KeyP") ||
+      input.wasKeyJustPressed("Escape")
+    ) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.PLAYING, "Race resumed.");
+    } else if (clicked === btns.modalRestart || input.wasKeyJustPressed("KeyR")) {
+      startRace(state, state.currentLevel, audio);
+    } else if (clicked === btns.modalMenu) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.MENU);
+    }
+  }
+
+  function updateEndModal(state, input, audio) {
+    const btns = state.uiButtons;
+    const list =
+      state.gameStatus === OR.GAME_STATUS.LEVEL_COMPLETE
+        ? [btns.nextLevel, btns.modalRestart, btns.modalMenu]
+        : [btns.modalRestart, btns.modalMenu];
+
+    const clicked = checkButtons(state, input, list);
+
+    if (
+      state.gameStatus === OR.GAME_STATUS.LEVEL_COMPLETE &&
+      (clicked === btns.nextLevel || input.wasKeyJustPressed("Enter"))
+    ) {
+      startRace(state, 2, audio);
+    } else if (clicked === btns.modalRestart || input.wasKeyJustPressed("KeyR")) {
+      const targetLvl = state.gameStatus === OR.GAME_STATUS.VICTORY ? 1 : state.currentLevel;
+      startRace(state, targetLvl, audio);
+    } else if (clicked === btns.modalMenu || input.wasKeyJustPressed("Escape")) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.MENU);
+    }
+  }
+
+  function update(state, input, dt, audio) {
+    state.elapsedTime += dt;
+    state.hoveredId = null;
+
+    if (state.stars.length === 0) {
+      OR.Levels.loadLevel(state, 1);
+      state.gameStatus = OR.GAME_STATUS.MENU;
+    }
+
+    if (!state.isPaused) {
+      updateAmbientSpace(state, dt);
+    }
+
+    switch (state.gameStatus) {
+      case OR.GAME_STATUS.MENU:
+        updateMenu(state, input, audio);
+        break;
+      case OR.GAME_STATUS.INSTRUCTIONS:
+        updateInstructions(state, input);
+        break;
+      case OR.GAME_STATUS.LEVEL_SELECT:
+        updateLevelSelect(state, input, audio);
+        break;
+      case OR.GAME_STATUS.COUNTDOWN:
+        updateCountdown(state, input, dt, audio);
+        break;
+      case OR.GAME_STATUS.PLAYING:
+        updatePlaying(state, input, dt, audio);
+        break;
+      case OR.GAME_STATUS.PAUSED:
+        updatePaused(state, input, audio);
+        break;
+      case OR.GAME_STATUS.LEVEL_COMPLETE:
+      case OR.GAME_STATUS.GAME_OVER:
+      case OR.GAME_STATUS.VICTORY:
+        updateEndModal(state, input, audio);
+        break;
+    }
+  }
+
+  OR.Update = {
+    update: update,
+    startRace: startRace
+  };
+})(window);
