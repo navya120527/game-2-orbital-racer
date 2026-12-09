@@ -33,3 +33,38 @@
       if (
         e.code === "Space" ||
         e.code === "ArrowUp" ||
+        e.code === "ArrowDown" ||
+        e.code === "ArrowLeft" ||
+        e.code === "ArrowRight"
+      ) {
+        e.preventDefault();
+      }
+      if (!keysDown.has(e.code)) {
+        keysJustPressed.add(e.code);
+      }
+      keysDown.add(e.code);
+    }
+
+    function onKeyUp(e) {
+      keysDown.delete(e.code);
+    }
+
+    function onBlur() {
+      keysDown.clear();
+      keysJustPressed.clear();
+      mouse.isDown = false;
+    }
+
+    function onMouseMove(e) {
+      const p = toLogical(e.clientX, e.clientY);
+      mouse.x = p.x;
+      mouse.y = p.y;
+    }
+
+    function onMouseDown(e) {
+      if (e.button !== 0) return;
+      const p = toLogical(e.clientX, e.clientY);
+      mouse.x = p.x;
+      mouse.y = p.y;
+      mouse.isDown = true;
+      mouse.justPressed = true;
