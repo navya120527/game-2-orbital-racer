@@ -67,3 +67,72 @@
     }
   ];
 
+  function createStarfield(w, h) {
+    const stars = [];
+    for (let i = 0; i < 160; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 0.7 + Math.random() * 2.0,
+        alpha: 0.35 + Math.random() * 0.65,
+        twinkleSpeed: 1 + Math.random() * 3
+      });
+    }
+    return stars;
+  }
+
+  function createSpaceDust(w, h) {
+    const dust = [];
+    for (let i = 0; i < 45; i++) {
+      dust.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: -18 - Math.random() * 22,
+        vy: -6 + Math.random() * 12,
+        radius: 1 + Math.random() * 1.8,
+        alpha: 0.15 + Math.random() * 0.25
+      });
+    }
+    return dust;
+  }
+
+  function loadLevel(state, levelNum) {
+    const idx = Math.max(0, Math.min(LEVELS.length - 1, levelNum - 1));
+    const cfg = LEVELS[idx];
+    const cx = OR.CONFIG.ARENA_CX;
+    const cy = OR.CONFIG.ARENA_CY;
+
+    state.currentLevel = cfg.level;
+    state.levelName = cfg.name;
+    state.totalLaps = cfg.totalLaps;
+    state.currentLap = 1;
+    state.timer = cfg.timer;
+    state.maxCollisions = cfg.maxCollisions;
+    state.collisionCount = 0;
+    state.score = 0;
+
+    state.track = {
+      cx: cx,
+      cy: cy,
+      innerRadius: cfg.innerRadius,
+      outerRadius: cfg.outerRadius,
+      finishAngle: 0
+    };
+
+    const midR = (cfg.innerRadius + cfg.outerRadius) / 2;
+    state.playerPosition = { x: cx + midR, y: cy + 28 };
+    state.playerVelocity = { x: 0, y: 0 };
+    state.playerAcceleration = { x: 0, y: 0 };
+    state.playerMomentum = 0;
+    state.playerAngle = -Math.PI / 2; // Facing counter-clockwise (upward at 3 o'clock)
+    state.playerSpeed = 0;
+    state.boostEnergy = 100;
+    state.boostActive = false;
+    state.offTrack = false;
+    state.damageFlash = 0;
+    state.invulnTimer = 0;
+    state.lapFlash = 0;
+    state.failureReason = "";
+
+    // 4 Checkpoints around the counter-clockwise orbit: Top (-PI/2), Left (-PI), Bottom (PI/2)
+    // Angle normalized in [0, 2*PI) going counter-clockwise in screen coords:
