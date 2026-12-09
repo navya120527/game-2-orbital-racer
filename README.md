@@ -1,3 +1,9 @@
 # Orbital Racer (G0075)
 
 A futuristic 2D space racing game where players manage orbital momentum, drift around circular circuits, clear sequential checkpoints, and evade moving asteroids and rotating energy barriers.
+
+## Features
+- 2 playable orbital racing levels (First Orbit & Asteroid Velocity Challenge)
+- Momentum-based spacecraft physics with natural drifting and off-track penalties
+- Sequential checkpoint and counter-clockwise lap validation
+- Moving asteroids, rotating energy barriers, hazard zones, and Web Audio SFX
