@@ -66,3 +66,36 @@
           playTone(880, 1174, 0.25, "triangle", 0.26, 0);
         } else {
           playTone(440, 440, 0.14, "sine", 0.2, 0);
+        }
+      },
+      playCheckpoint: function () {
+        playTone(587.33, 880, 0.12, "sine", 0.18, 0);
+      },
+      playLap: function () {
+        playTone(523.25, 523.25, 0.12, "triangle", 0.22, 0);
+        playTone(659.25, 659.25, 0.12, "triangle", 0.22, 0.09);
+        playTone(783.99, 1046.5, 0.25, "triangle", 0.24, 0.18);
+      },
+      playBoost: function () {
+        playTone(180, 480, 0.2, "sawtooth", 0.12, 0);
+      },
+      playCollision: function () {
+        playTone(150, 45, 0.24, "sawtooth", 0.3, 0);
+      },
+      playVictory: function () {
+        playTone(523.25, 523.25, 0.14, "triangle", 0.22, 0);
+        playTone(659.25, 659.25, 0.14, "triangle", 0.22, 0.12);
+        playTone(783.99, 783.99, 0.16, "triangle", 0.22, 0.24);
+        playTone(1046.5, 1046.5, 0.4, "sine", 0.26, 0.36);
+      },
+      playGameOver: function () {
+        playTone(240, 90, 0.35, "sawtooth", 0.24, 0);
+        playTone(160, 65, 0.45, "triangle", 0.22, 0.15);
+      }
+    };
+  }
+
+  OR.Audio = {
+    createAudioManager: createAudioManager
+  };
+})(window);
