@@ -402,3 +402,203 @@
       ctx.fillRect(16, logicalHeight - 44, logicalWidth - 32, 30);
       ctx.fillStyle = PALETTE.text;
       ctx.font = "13px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(state.statusMessage, logicalWidth / 2, logicalHeight - 29);
+
+      // Lap flash
+      if (state.lapFlash > 0) {
+        ctx.fillStyle = "rgba(44, 234, 163, " + state.lapFlash * 0.16 + ")";
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+      }
+      if (state.damageFlash > 0) {
+        ctx.fillStyle = "rgba(255, 71, 87, " + state.damageFlash * 0.22 + ")";
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+      }
+    }
+
+    function drawMenu(ctx, state) {
+      const cx = logicalWidth / 2;
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.font = "bold 56px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(OR.CONFIG.GAME_TITLE, cx, 175);
+
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = "bold 18px 'Segoe UI', sans-serif";
+      ctx.fillText("G0075  |  MOMENTUM-BASED ORBITAL RACING", cx, 230);
+
+      ctx.fillStyle = PALETTE.gold;
+      ctx.font = "15px 'Segoe UI', sans-serif";
+      ctx.fillText("SESSION BEST SCORE: " + state.bestScore, cx, 275);
+
+      const btns = state.uiButtons;
+      drawButton(ctx, btns.startGame, state.hoveredId, PALETTE.electricBlue);
+      drawButton(ctx, btns.levelSelect, state.hoveredId, PALETTE.purple);
+      drawButton(ctx, btns.instructions, state.hoveredId, PALETTE.cyan);
+    }
+
+    function drawInstructions(ctx, state) {
+      const cx = logicalWidth / 2;
+      ctx.fillStyle = PALETTE.panelBg;
+      ctx.fillRect(240, 100, 800, 460);
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(240, 100, 800, 460);
+
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.font = "bold 32px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FLIGHT MANUAL & CONTROLS", cx, 150);
+
+      const lines = [
+        "W / Arrow Up  —  Accelerate (build orbital velocity)",
+        "S / Arrow Down  —  Brake (gradually reduce momentum)",
+        "A / D or Left / Right  —  Steer spacecraft heading",
+        "SPACE  —  Activate temporary thrusters boost",
+        "P / ESC  —  Pause / Resume  |  R  —  Restart Race",
+        "",
+        "• Release W to drift naturally around the circular orbit.",
+        "• Stay inside the glowing track boundaries to avoid speed penalties.",
+        "• Pass all checkpoints in order and complete 3 laps before time expires!"
+      ];
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "17px 'Segoe UI', sans-serif";
+      lines.forEach(function (line, i) {
+        ctx.fillText(line, cx, 215 + i * 34);
+      });
+
+      drawButton(ctx, state.uiButtons.backMenu, state.hoveredId, PALETTE.electricBlue);
+    }
+
+    function drawLevelSelect(ctx, state) {
+      const cx = logicalWidth / 2;
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.font = "bold 36px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("SELECT ORBITAL CIRCUIT", cx, 190);
+
+      const btns = state.uiButtons;
+      drawButton(ctx, btns.lvl1Btn, state.hoveredId, PALETTE.electricBlue, false);
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = "14px 'Segoe UI', sans-serif";
+      ctx.fillText("First Orbit (Training)", btns.lvl1Btn.x + 130, btns.lvl1Btn.y + 108);
+
+      const lvl2Locked = state.unlockedLevel < 2;
+      drawButton(ctx, btns.lvl2Btn, state.hoveredId, PALETTE.magenta, lvl2Locked);
+      ctx.fillStyle = lvl2Locked ? "#7888a6" : PALETTE.textMuted;
+      ctx.fillText(
+        lvl2Locked ? "Locked (Beat Level 1)" : "Asteroid Velocity Challenge",
+        btns.lvl2Btn.x + 130,
+        btns.lvl2Btn.y + 108
+      );
+
+      drawButton(ctx, btns.backMenu, state.hoveredId, PALETTE.purple);
+    }
+
+    function drawCountdown(ctx, state) {
+      ctx.fillStyle = "rgba(4, 7, 18, 0.45)";
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+      const num = Math.max(1, Math.ceil(state.countdownTimer));
+      ctx.fillStyle = PALETTE.gold;
+      ctx.font = "bold 110px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(num.toString(), logicalWidth / 2, logicalHeight / 2);
+    }
+
+    function drawModal(ctx, title, subtitle, buttons, hoveredId, accent) {
+      ctx.fillStyle = "rgba(4, 7, 18, 0.72)";
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      ctx.fillStyle = PALETTE.panelBg;
+      ctx.fillRect(360, 175, 560, 365);
+      ctx.strokeStyle = accent || PALETTE.cyan;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(360, 175, 560, 365);
+
+      ctx.fillStyle = accent || PALETTE.cyan;
+      ctx.font = "bold 34px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, logicalWidth / 2, 235);
+
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "16px 'Segoe UI', sans-serif";
+      ctx.fillText(subtitle, logicalWidth / 2, 285);
+
+      buttons.forEach(function (b) {
+        drawButton(ctx, b, hoveredId, accent);
+      });
+    }
+
+    return {
+      render: function (ctx, state, audio) {
+        drawSpaceBackground(ctx, state);
+
+        if (state.gameStatus === OR.GAME_STATUS.MENU) {
+          drawMenu(ctx, state);
+          return;
+        }
+        if (state.gameStatus === OR.GAME_STATUS.INSTRUCTIONS) {
+          drawInstructions(ctx, state);
+          return;
+        }
+        if (state.gameStatus === OR.GAME_STATUS.LEVEL_SELECT) {
+          drawLevelSelect(ctx, state);
+          return;
+        }
+
+        drawCircularTrack(ctx, state);
+        drawHazards(ctx, state);
+        drawSpacecraft(ctx, state);
+        drawHud(ctx, state, audio);
+
+        const btns = state.uiButtons;
+        if (state.gameStatus === OR.GAME_STATUS.COUNTDOWN) {
+          drawCountdown(ctx, state);
+        } else if (state.gameStatus === OR.GAME_STATUS.PAUSED) {
+          drawModal(
+            ctx,
+            "RACE PAUSED",
+            "Score: " + state.score + "  |  Lap: " + state.currentLap + "/" + state.totalLaps,
+            [btns.resume, btns.modalRestart, btns.modalMenu],
+            state.hoveredId,
+            PALETTE.cyan
+          );
+        } else if (state.gameStatus === OR.GAME_STATUS.LEVEL_COMPLETE) {
+          drawModal(
+            ctx,
+            "LEVEL 1 COMPLETE!",
+            "Final Score: " + state.score + "  |  Time Left: " + state.timer.toFixed(1) + "s",
+            [btns.nextLevel, btns.modalMenu],
+            state.hoveredId,
+            PALETTE.green
+          );
+        } else if (state.gameStatus === OR.GAME_STATUS.GAME_OVER) {
+          drawModal(
+            ctx,
+            "RACE FAILED",
+            state.failureReason || "Orbit lost!",
+            [btns.modalRestart, btns.modalMenu],
+            state.hoveredId,
+            PALETTE.danger
+          );
+        } else if (state.gameStatus === OR.GAME_STATUS.VICTORY) {
+          drawModal(
+            ctx,
+            "ORBITAL CHAMPION!",
+            "Both levels cleared! Score: " + state.score + "  |  Best: " + state.bestScore,
+            [btns.modalRestart, btns.modalMenu],
+            state.hoveredId,
+            PALETTE.gold
+          );
+        }
+      }
+    };
+  }
+
+  OR.Renderer = {
+    createRenderer: createRenderer
+  };
+})(window);
