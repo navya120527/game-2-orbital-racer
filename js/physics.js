@@ -140,3 +140,72 @@
   }
 
   function updateTrackProgress(state, audio) {
+    const cx = state.track.cx;
+    const cy = state.track.cy;
+    const dx = state.playerPosition.x - cx;
+    const dy = state.playerPosition.y - cy;
+    const currAngle = normalizeAngle(Math.atan2(dy, dx));
+
+    // Check sequential checkpoints (counter-clockwise: 3PI/2 -> PI -> PI/2)
+    if (state.nextCheckpointIndex < state.checkpoints.length) {
+      const cp = state.checkpoints[state.nextCheckpointIndex];
+      if (angularDistance(currAngle, cp.angle) < 0.38) {
+        cp.cleared = true;
+        state.nextCheckpointIndex += 1;
+        state.score += 150;
+        if (audio) audio.playCheckpoint();
+      }
+    }
+
+    // Detect crossing finish line (angle = 0) in counter-clockwise direction
+    // In screen coordinates (y-down), counter-clockwise crosses from small positive angle (bottom-right) to ~2*PI (top-right)
+    const prevY = Math.sin(state.prevOrbitAngle);
+    const currY = Math.sin(currAngle);
+    const currX = Math.cos(currAngle);
+
+    const crossedFinishForward = prevY >= 0 && currY < 0 && currX > 0.35;
+
+    if (crossedFinishForward && state.nextCheckpointIndex >= state.checkpoints.length) {
+      // Completed a valid lap!
+      state.score += 500;
+      state.lapFlash = 1.0;
+
+      if (state.currentLap >= state.totalLaps) {
+        // Race finished! Add remaining time bonus
+        state.score += Math.round(state.timer * 25);
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+        }
+        if (state.currentLevel >= OR.CONFIG.MAX_LEVELS) {
+          OR.State.setGameStatus(
+            state,
+            OR.GAME_STATUS.VICTORY,
+            "All orbital circuits conquered!"
+          );
+          if (audio) audio.playVictory();
+        } else {
+          state.unlockedLevel = Math.max(state.unlockedLevel, state.currentLevel + 1);
+          OR.State.setGameStatus(
+            state,
+            OR.GAME_STATUS.LEVEL_COMPLETE,
+            "Level " + state.currentLevel + " complete! Level 2 unlocked."
+          );
+          if (audio) audio.playLap();
+        }
+      } else {
+        state.currentLap += 1;
+        state.checkpoints.forEach(function (c) { c.cleared = false; });
+        state.nextCheckpointIndex = 0;
+        state.statusMessage = "Lap " + state.currentLap + " of " + state.totalLaps + "!";
+        if (audio) audio.playLap();
+      }
+    }
+
+    state.prevOrbitAngle = currAngle;
+  }
+
+  OR.Physics = {
+    updateSpacecraftPhysics: updateSpacecraftPhysics,
+    updateTrackProgress: updateTrackProgress
+  };
+})(window);
