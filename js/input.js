@@ -68,3 +68,36 @@
       mouse.y = p.y;
       mouse.isDown = true;
       mouse.justPressed = true;
+    }
+
+    function onMouseUp(e) {
+      if (e.button !== 0) return;
+      mouse.isDown = false;
+    }
+
+    global.addEventListener("keydown", onKeyDown);
+    global.addEventListener("keyup", onKeyUp);
+    global.addEventListener("blur", onBlur);
+    canvas.addEventListener("mousemove", onMouseMove);
+    canvas.addEventListener("mousedown", onMouseDown);
+    global.addEventListener("mouseup", onMouseUp);
+
+    return {
+      mouse: mouse,
+      isKeyDown: function (code) {
+        return keysDown.has(code);
+      },
+      wasKeyJustPressed: function (code) {
+        return keysJustPressed.has(code);
+      },
+      endFrame: function () {
+        keysJustPressed.clear();
+        mouse.justPressed = false;
+      }
+    };
+  }
+
+  OR.Input = {
+    createInputManager: createInputManager
+  };
+})(window);
