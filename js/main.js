@@ -50,3 +50,28 @@
       if (lastTimestamp === 0) lastTimestamp = timestamp;
       const rawDt = (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
+      const dt = Math.min(Math.max(rawDt, 0), MAX_DT);
+
+      OR.Update.update(state, input, dt, audio);
+      renderer.render(ctx, state, audio);
+      input.endFrame();
+
+      global.requestAnimationFrame(frameLoop);
+    }
+
+    OR.runtime = {
+      state: state,
+      audio: audio,
+      input: input,
+      renderer: renderer
+    };
+
+    global.requestAnimationFrame(frameLoop);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGame);
+  } else {
+    initGame();
+  }
+})(window);
