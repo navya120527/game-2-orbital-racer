@@ -91,3 +91,96 @@
     }
   }
 
+  function updateInstructions(state, input) {
+    const clicked = checkButtons(state, input, [state.uiButtons.backMenu]);
+    if (clicked || input.wasKeyJustPressed("Escape") || input.wasKeyJustPressed("Enter")) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.MENU);
+    }
+  }
+
+  function updateLevelSelect(state, input, audio) {
+    const btns = state.uiButtons;
+    const clicked = checkButtons(state, input, [btns.lvl1Btn, btns.lvl2Btn, btns.backMenu]);
+
+    if (clicked === btns.lvl1Btn) {
+      startRace(state, 1, audio);
+    } else if (clicked === btns.lvl2Btn && state.unlockedLevel >= 2) {
+      startRace(state, 2, audio);
+    } else if (clicked === btns.backMenu || input.wasKeyJustPressed("Escape")) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.MENU);
+    }
+  }
+
+  function updateCountdown(state, input, dt, audio) {
+    const prevCeil = Math.ceil(state.countdownTimer);
+    state.countdownTimer -= dt;
+    const nextCeil = Math.ceil(state.countdownTimer);
+
+    if (nextCeil !== prevCeil && nextCeil > 0 && audio) {
+      audio.playCountdown(false);
+    }
+
+    if (state.countdownTimer <= 0) {
+      if (audio) audio.playCountdown(true);
+      OR.State.setGameStatus(
+        state,
+        OR.GAME_STATUS.PLAYING,
+        state.tutorialMessages[0] || "GO! Maintain your orbital trajectory!"
+      );
+    }
+  }
+
+  function updatePlaying(state, input, dt, audio) {
+    const btns = state.uiButtons;
+
+    if (input.wasKeyJustPressed("KeyP") || input.wasKeyJustPressed("Escape")) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.PAUSED, "Race paused.");
+      return;
+    }
+    if (input.wasKeyJustPressed("KeyR")) {
+      startRace(state, state.currentLevel, audio);
+      return;
+    }
+
+    const clickedTop = checkButtons(state, input, [btns.mute, btns.pause, btns.restart]);
+    if (clickedTop === btns.mute && audio) {
+      audio.toggleMute();
+      return;
+    } else if (clickedTop === btns.pause) {
+      OR.State.setGameStatus(state, OR.GAME_STATUS.PAUSED, "Race paused.");
+      return;
+    } else if (clickedTop === btns.restart) {
+      startRace(state, state.currentLevel, audio);
+      return;
+    }
+
+    // Timers & flashes
+    state.timer = Math.max(0, state.timer - dt);
+    if (state.damageFlash > 0) state.damageFlash = Math.max(0, state.damageFlash - dt * 2.2);
+    if (state.invulnTimer > 0) state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+    if (state.lapFlash > 0) state.lapFlash = Math.max(0, state.lapFlash - dt * 1.4);
+
+    // Rotate tutorial messages in Level 1
+    if (state.tutorialMessages.length > 1) {
+      state.tutorialTimer += dt;
+      if (state.tutorialTimer >= 5.5) {
+        state.tutorialTimer = 0;
+        state.tutorialIndex = (state.tutorialIndex + 1) % state.tutorialMessages.length;
+        state.statusMessage = state.tutorialMessages[state.tutorialIndex];
+      }
+    }
+
+    // Physics, hazards, collisions, and lap tracking
+    updateHazards(state, dt);
+    OR.Physics.updateSpacecraftPhysics(state, input, dt, audio);
+    OR.Collision.checkAndResolveHazards(state, dt, audio);
+    OR.Physics.updateTrackProgress(state, audio);
+
+    if (state.gameStatus !== OR.GAME_STATUS.PLAYING) return;
+
+    // Failure conditions
+    if (state.timer <= 0) {
+      state.failureReason = "Time expired before completing all 3 laps!";
+      OR.State.setGameStatus(state, OR.GAME_STATUS.GAME_OVER, state.failureReason);
+      if (audio) audio.playGameOver();
+    } else if (state.collisionCount > state.maxCollisions) {
