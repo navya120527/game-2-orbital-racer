@@ -97,3 +97,33 @@
       uiButtons: {
         startGame: { id: "btn-start", x: 490, y: 360, width: 300, height: 54, label: "START GAME" },
         levelSelect: { id: "btn-levels", x: 490, y: 428, width: 300, height: 48, label: "LEVEL SELECT" },
+        instructions: { id: "btn-instructions", x: 490, y: 490, width: 300, height: 48, label: "INSTRUCTIONS" },
+        backMenu: { id: "btn-back-menu", x: 515, y: 585, width: 250, height: 48, label: "MAIN MENU" },
+        lvl1Btn: { id: "btn-lvl1", x: 350, y: 290, width: 260, height: 150, label: "LEVEL 1" },
+        lvl2Btn: { id: "btn-lvl2", x: 670, y: 290, width: 260, height: 150, label: "LEVEL 2" },
+        pause: { id: "btn-pause", x: 1042, y: 18, width: 88, height: 32, label: "PAUSE" },
+        restart: { id: "btn-restart", x: 1140, y: 18, width: 96, height: 32, label: "RESTART" },
+        mute: { id: "btn-mute", x: 944, y: 18, width: 88, height: 32, label: "SOUND" },
+        resume: { id: "btn-resume", x: 515, y: 335, width: 250, height: 48, label: "RESUME" },
+        modalRestart: { id: "btn-modal-restart", x: 515, y: 398, width: 250, height: 48, label: "RESTART" },
+        modalMenu: { id: "btn-modal-menu", x: 515, y: 460, width: 250, height: 48, label: "MAIN MENU" },
+        nextLevel: { id: "btn-next-level", x: 515, y: 395, width: 250, height: 50, label: "NEXT LEVEL" }
+      }
+    };
+  }
+
+  function setGameStatus(state, nextStatus, message) {
+    state.gameStatus = nextStatus;
+    state.isPaused = nextStatus === GAME_STATUS.PAUSED;
+    if (message) {
+      state.statusMessage = message;
+    }
+  }
+
+  OR.CONFIG = CONFIG;
+  OR.GAME_STATUS = GAME_STATUS;
+  OR.State = {
+    createInitialState: createInitialState,
+    setGameStatus: setGameStatus
+  };
+})(window);
