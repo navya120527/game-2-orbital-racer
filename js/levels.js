@@ -136,3 +136,70 @@
 
     // 4 Checkpoints around the counter-clockwise orbit: Top (-PI/2), Left (-PI), Bottom (PI/2)
     // Angle normalized in [0, 2*PI) going counter-clockwise in screen coords:
+    // Screen y is down, so counter-clockwise from 0 (right) goes: 3*PI/2 (top) -> PI (left) -> PI/2 (bottom) -> 0 (finish)
+    state.checkpoints = [
+      { id: 0, angle: (3 * Math.PI) / 2, cleared: false, label: "CP1" },
+      { id: 1, angle: Math.PI, cleared: false, label: "CP2" },
+      { id: 2, angle: Math.PI / 2, cleared: false, label: "CP3" }
+    ];
+    state.nextCheckpointIndex = 0;
+    state.prevOrbitAngle = Math.atan2(
+      state.playerPosition.y - cy,
+      state.playerPosition.x - cx
+    );
+
+    // Hydrate hazards
+    state.asteroids = cfg.asteroids.map(function (a) {
+      return {
+        baseAngle: a.orbitAngle,
+        orbitAngle: a.orbitAngle,
+        baseRadius: a.orbitRadius,
+        radius: a.radius,
+        angularSpeed: a.angularSpeed,
+        radialAmp: a.radialAmp,
+        radialFreq: a.radialFreq,
+        x: cx + Math.cos(a.orbitAngle) * a.orbitRadius,
+        y: cy + Math.sin(a.orbitAngle) * a.orbitRadius
+      };
+    });
+
+    state.barriers = cfg.barriers.map(function (b) {
+      return {
+        angle: b.angle,
+        angularSpeed: b.angularSpeed,
+        innerR: b.innerR,
+        outerR: b.outerR,
+        x1: cx + Math.cos(b.angle) * b.innerR,
+        y1: cy + Math.sin(b.angle) * b.innerR,
+        x2: cx + Math.cos(b.angle) * b.outerR,
+        y2: cy + Math.sin(b.angle) * b.outerR
+      };
+    });
+
+    state.hazardZones = cfg.hazardZones.map(function (hz) {
+      return {
+        x: cx + Math.cos(hz.angle) * hz.radiusOffset,
+        y: cy + Math.sin(hz.angle) * hz.radiusOffset,
+        radius: hz.radius
+      };
+    });
+
+    state.tutorialMessages = cfg.tutorialMessages.slice();
+    state.tutorialIndex = 0;
+    state.tutorialTimer = 0;
+    state.thrusterParticles = [];
+
+    if (state.stars.length === 0) {
+      state.stars = createStarfield(OR.CONFIG.LOGICAL_WIDTH, OR.CONFIG.LOGICAL_HEIGHT);
+      state.spaceDust = createSpaceDust(OR.CONFIG.LOGICAL_WIDTH, OR.CONFIG.LOGICAL_HEIGHT);
+    }
+
+    state.countdownTimer = 3.0;
+    state.statusMessage = state.tutorialMessages[0] || cfg.name;
+  }
+
+  OR.Levels = {
+    LEVELS: LEVELS,
+    loadLevel: loadLevel
+  };
+})(window);
