@@ -64,3 +64,36 @@
       invulnTimer: 0,
       lapFlash: 0,
 
+      // --- Track & Checkpoint Progress ---
+      track: {
+        cx: CONFIG.ARENA_CX,
+        cy: CONFIG.ARENA_CY,
+        innerRadius: 155,
+        outerRadius: 305,
+        finishAngle: 0 // Right side (3 o'clock), racing counter-clockwise
+      },
+      checkpoints: [],
+      nextCheckpointIndex: 0,
+      prevOrbitAngle: 0,
+
+      // --- Level Hazards & Visual Particles ---
+      asteroids: [],
+      barriers: [],
+      hazardZones: [],
+      stars: [],
+      spaceDust: [],
+      thrusterParticles: [],
+      tutorialMessages: [],
+      tutorialIndex: 0,
+      tutorialTimer: 0,
+
+      // --- Status & Failure Info ---
+      elapsedTime: 0,
+      statusMessage: "Ready for launch.",
+      failureReason: "",
+      hoveredId: null,
+
+      // --- UI Button Hitboxes (1280x720 logical space) ---
+      uiButtons: {
+        startGame: { id: "btn-start", x: 490, y: 360, width: 300, height: 54, label: "START GAME" },
+        levelSelect: { id: "btn-levels", x: 490, y: 428, width: 300, height: 48, label: "LEVEL SELECT" },
