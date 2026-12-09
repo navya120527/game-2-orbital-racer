@@ -13,3 +13,9 @@ A futuristic 2D space racing game where players manage orbital momentum, drift a
 - A / D or Left / Right: Steer spacecraft
 - Space: Temporary thruster boost
 - P / Esc: Pause | R: Restart race
+
+## Technologies Used
+- HTML5 & HTML5 Canvas 2D API
+- CSS3
+- Vanilla JavaScript
+- Web Audio API
