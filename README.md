@@ -7,3 +7,9 @@ A futuristic 2D space racing game where players manage orbital momentum, drift a
 - Momentum-based spacecraft physics with natural drifting and off-track penalties
 - Sequential checkpoint and counter-clockwise lap validation
 - Moving asteroids, rotating energy barriers, hazard zones, and Web Audio SFX
+
+## Controls
+- W / Arrow Up: Accelerate | S / Arrow Down: Brake
+- A / D or Left / Right: Steer spacecraft
+- Space: Temporary thruster boost
+- P / Esc: Pause | R: Restart race
