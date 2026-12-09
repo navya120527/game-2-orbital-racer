@@ -94,3 +94,50 @@
           "Asteroid"
         );
       }
+    }
+
+    // 2. Rotating Energy Barriers (circle-segment)
+    for (let i = 0; i < state.barriers.length; i++) {
+      const b = state.barriers[i];
+      const hit = circleSegmentCollision(
+        state.playerPosition.x,
+        state.playerPosition.y,
+        pr + 3,
+        b.x1,
+        b.y1,
+        b.x2,
+        b.y2
+      );
+      if (hit) {
+        applyCollisionImpact(
+          state,
+          hit.nx,
+          hit.ny,
+          hit.overlap,
+          audio,
+          "Energy Barrier"
+        );
+      }
+    }
+
+    // 3. Hazard Zones (drag + gradual score drain)
+    for (let i = 0; i < state.hazardZones.length; i++) {
+      const hz = state.hazardZones[i];
+      const dx = state.playerPosition.x - hz.x;
+      const dy = state.playerPosition.y - hz.y;
+      if (dx * dx + dy * dy < (pr + hz.radius) * (pr + hz.radius)) {
+        const drag = Math.pow(0.25, dt);
+        state.playerVelocity.x *= drag;
+        state.playerVelocity.y *= drag;
+        state.score = Math.max(0, state.score - Math.round(45 * dt));
+      }
+    }
+  }
+
+  OR.Collision = {
+    clamp: clamp,
+    pointInRect: pointInRect,
+    circleSegmentCollision: circleSegmentCollision,
+    checkAndResolveHazards: checkAndResolveHazards
+  };
+})(window);
