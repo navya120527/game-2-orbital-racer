@@ -32,3 +32,37 @@
 
       const start = audio.currentTime + (delay || 0);
       const osc = audio.createOscillator();
+      const gain = audio.createGain();
+
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq && endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(
+          Math.max(20, endFreq),
+          start + duration
+        );
+      }
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime((gainPeak || 0.2) * volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    return {
+      isMuted: function () {
+        return muted;
+      },
+      toggleMute: function () {
+        muted = !muted;
+        return muted;
+      },
+      playCountdown: function (isGo) {
+        if (isGo) {
+          playTone(880, 1174, 0.25, "triangle", 0.26, 0);
+        } else {
+          playTone(440, 440, 0.14, "sine", 0.2, 0);
