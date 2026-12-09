@@ -31,3 +31,36 @@
   });
 
   function createInitialState() {
+    return {
+      // --- Required Core State Variables ---
+      playerPosition: { x: CONFIG.ARENA_CX + 230, y: CONFIG.ARENA_CY },
+      playerVelocity: { x: 0, y: 0 },
+      playerAcceleration: { x: 0, y: 0 },
+      playerMomentum: 0,
+      playerAngle: -Math.PI / 2,
+      playerSpeed: 0,
+      currentLap: 1,
+      totalLaps: 3,
+      score: 0,
+      timer: 75,
+      collisionCount: 0,
+      currentLevel: 1,
+      gameStatus: GAME_STATUS.MENU,
+      isPaused: false,
+
+      // --- Progression & Session Records ---
+      unlockedLevel: 1,
+      bestScore: 0,
+      maxCollisions: 99,
+      levelName: "First Orbit",
+      countdownTimer: 3,
+
+      // --- Spacecraft & Boost ---
+      playerRadius: 15,
+      boostEnergy: 100,
+      boostActive: false,
+      offTrack: false,
+      damageFlash: 0,
+      invulnTimer: 0,
+      lapFlash: 0,
+
