@@ -200,3 +200,205 @@
       });
 
       // Rotating Energy Barriers
+      state.barriers.forEach(function (b) {
+        ctx.save();
+        ctx.shadowColor = PALETTE.magenta;
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = PALETTE.magenta;
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Asteroids & Space Rocks
+      state.asteroids.forEach(function (a) {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.fillStyle = "#4d5b78";
+        ctx.strokeStyle = "#8ca2c8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const pts = 8;
+        for (let i = 0; i < pts; i++) {
+          const ang = (i / pts) * Math.PI * 2;
+          const r = a.radius * (i % 2 === 0 ? 1 : 0.82);
+          const x = Math.cos(ang) * r;
+          const y = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawSpacecraft(ctx, state) {
+      // Thruster particles
+      state.thrusterParticles.forEach(function (p) {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.isBoost
+          ? "rgba(255, 209, 102, " + alpha + ")"
+          : "rgba(0, 229, 255, " + alpha + ")";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.isBoost ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const { x, y } = state.playerPosition;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(state.playerAngle);
+
+      // Damage shield flash
+      if (state.damageFlash > 0) {
+        ctx.strokeStyle = "rgba(255, 71, 87, " + state.damageFlash + ")";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, state.playerRadius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Futuristic delta-wing hull
+      ctx.shadowColor = state.boostActive ? PALETTE.gold : PALETTE.cyan;
+      ctx.shadowBlur = state.boostActive ? 18 : 10;
+      ctx.fillStyle = "#e6f7ff";
+      ctx.strokeStyle = PALETTE.cyan;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(-13, -12);
+      ctx.lineTo(-7, 0);
+      ctx.lineTo(-13, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Cockpit canopy
+      ctx.fillStyle = PALETTE.electricBlue;
+      ctx.beginPath();
+      ctx.ellipse(3, 0, 6, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawHud(ctx, state, audio) {
+      // Top header bar
+      ctx.fillStyle = PALETTE.panelBg;
+      ctx.fillRect(16, 12, logicalWidth - 32, 44);
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(16, 12, logicalWidth - 32, 44);
+
+      ctx.fillStyle = PALETTE.cyan;
+      ctx.font = "bold 16px 'Segoe UI', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        "LVL " + state.currentLevel + ": " + state.levelName.toUpperCase(),
+        30,
+        34
+      );
+
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "bold 15px 'Segoe UI', sans-serif";
+      ctx.fillText("LAP: " + state.currentLap + " / " + state.totalLaps, 360, 34);
+
+      ctx.fillStyle = state.timer <= 15 ? PALETTE.danger : PALETTE.gold;
+      ctx.fillText("TIME: " + state.timer.toFixed(1) + "s", 490, 34);
+
+      ctx.fillStyle = PALETTE.green;
+      ctx.fillText("SCORE: " + state.score, 625, 34);
+
+      ctx.fillStyle = state.collisionCount >= state.maxCollisions - 1 ? PALETTE.danger : PALETTE.textMuted;
+      const colText =
+        state.maxCollisions < 90
+          ? "HITS: " + state.collisionCount + "/" + state.maxCollisions
+          : "HITS: " + state.collisionCount;
+      ctx.fillText(colText, 775, 34);
+
+      // Top buttons
+      const btns = state.uiButtons;
+      btns.mute.label = audio && audio.isMuted() ? "MUTED" : "SOUND";
+      drawButton(ctx, btns.mute, state.hoveredId, PALETTE.purple);
+      drawButton(ctx, btns.pause, state.hoveredId, PALETTE.electricBlue);
+      drawButton(ctx, btns.restart, state.hoveredId, PALETTE.magenta);
+
+      // Left Telemetry Panel (Speed gauge, Momentum bar, Boost bar)
+      ctx.fillStyle = PALETTE.panelBg;
+      ctx.fillRect(16, 72, 210, 340);
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.35)";
+      ctx.strokeRect(16, 72, 210, 340);
+
+      // Speedometer arc
+      const gx = 121;
+      const gy = 158;
+      const gr = 56;
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.stroke();
+
+      const speedPct = Math.min(1, state.playerSpeed / 480);
+      ctx.strokeStyle = state.boostActive ? PALETTE.gold : PALETTE.cyan;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, Math.PI * 0.75, Math.PI * (0.75 + speedPct * 1.5));
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(Math.round(state.playerSpeed), gx, gy - 2);
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillText("KM/S ORBITAL", gx, gy + 20);
+
+      // Momentum Bar
+      ctx.textAlign = "left";
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "bold 12px 'Segoe UI', sans-serif";
+      ctx.fillText("MOMENTUM (" + state.playerMomentum + "%)", 32, 248);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(32, 260, 178, 14);
+      ctx.fillStyle = PALETTE.electricBlue;
+      ctx.fillRect(32, 260, 178 * (state.playerMomentum / 100), 14);
+
+      // Boost Bar
+      ctx.fillStyle = PALETTE.text;
+      ctx.fillText("BOOST (" + Math.round(state.boostEnergy) + "%)", 32, 302);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(32, 314, 178, 14);
+      ctx.fillStyle = state.boostActive ? PALETTE.gold : PALETTE.green;
+      ctx.fillRect(32, 314, 178 * (state.boostEnergy / 100), 14);
+
+      // Status / Off-track indicator
+      ctx.fillStyle = state.offTrack ? PALETTE.danger : PALETTE.green;
+      ctx.font = "bold 12px 'Segoe UI', sans-serif";
+      ctx.fillText(
+        state.offTrack ? "WARNING: OFF TRACK!" : "ORBITAL LOCK: NOMINAL",
+        32,
+        362
+      );
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = "11px 'Segoe UI', sans-serif";
+      ctx.fillText("BEST SCORE: " + state.bestScore, 32, 388);
+
+      // Bottom tutorial / status banner
+      ctx.fillStyle = PALETTE.panelBg;
+      ctx.fillRect(16, logicalHeight - 44, logicalWidth - 32, 30);
+      ctx.fillStyle = PALETTE.text;
+      ctx.font = "13px 'Segoe UI', sans-serif";
